@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<title>邀请码设置（临时）</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+</head>
+<body style="font-family:system-ui;padding:24px">
+<h3>临时设置页</h3>
+<pre id="out">处理中...</pre>
+<script>
+(function () {
+    var SUPABASE_URL = 'https://jbmymvpydycurynmxgbr.supabase.co';
+    var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpibXltdnB5ZHljdXJ5bm14Z2JyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzNDA0NjYsImV4cCI6MjA5MzkxNjQ2Nn0.FpL-rWQHriqyuDA3l1vEiovZVcGhUbpOVCUS_X5h33E';
+    var client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var out = document.getElementById('out');
+    var params = new URLSearchParams(location.search);
+    var code = params.get('code');
+    if (code === null) { out.textContent = '缺少 code 参数'; return; }
+
+    (async function () {
+        var settings = {};
+        try {
+            var r = await fetch(SUPABASE_URL + '/storage/v1/object/public/files/site_settings.json?t=' + Date.now(), { cache: 'no-store' });
+            if (r.ok) settings = await r.json();
+        } catch (e) {}
+        settings.inviteCode = code;
+        settings.updatedAt = new Date().toISOString();
+        var up = await client.storage.from('files').upload('site_settings.json', JSON.stringify(settings), {
+            upsert: true, cacheControl: '0', contentType: 'application/json'
+        });
+        if (up.error) { out.textContent = '失败: ' + up.error.message; return; }
+        var check = await (await fetch(SUPABASE_URL + '/storage/v1/object/public/files/site_settings.json?t=' + Date.now(), { cache: 'no-store' })).json();
+        out.textContent = 'OK inviteCode=[' + (check.inviteCode || '') + ']';
+    })().catch(function (e) { out.textContent = '异常: ' + e.message; });
+})();
+</script>
+</body>
+</html>
