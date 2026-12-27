@@ -276,6 +276,8 @@
         }
 
         isOwnProfile = (currentEmail === viewEmail);
+        var isGuest = false;
+        try { isGuest = localStorage.getItem('qn_invite_guest') === 'true'; } catch (e) {}
 
         // 加载用户资料
         profileData = loadProfile(viewEmail);
@@ -319,10 +321,19 @@
 
         // 控制按钮显示
         if (isOwnProfile) {
-            editBtn.style.display = 'inline-flex';
-            privacyToggle.style.display = 'flex';
-            var addWorkArea = document.getElementById('addWorkArea');
-            if (addWorkArea) addWorkArea.style.display = 'block';
+            if (isGuest) {
+                // 访客模式：仅浏览，不显示编辑/发布入口
+                editBtn.style.display = 'none';
+                privacyToggle.style.display = 'none';
+                var addWorkArea = document.getElementById('addWorkArea');
+                if (addWorkArea) addWorkArea.style.display = 'none';
+                showToast('访客模式仅可浏览，如需编辑资料或发布作品请注册登录', 'info');
+            } else {
+                editBtn.style.display = 'inline-flex';
+                privacyToggle.style.display = 'flex';
+                var addWorkArea2 = document.getElementById('addWorkArea');
+                if (addWorkArea2) addWorkArea2.style.display = 'block';
+            }
             // 显示账户信息（注册时间等）
             var accountInfo = document.getElementById('accountInfo');
             var regDate = document.getElementById('regDate');
@@ -493,6 +504,12 @@
     };
 
     window.saveProfile = function () {
+        try {
+            if (localStorage.getItem('qn_invite_guest') === 'true') {
+                showToast('访客模式仅可浏览，如需编辑请注册登录', 'error');
+                return;
+            }
+        } catch (e) {}
         var newName = profileNameInput.value.trim();
         var newBio = profileBioInput.value.trim();
 
@@ -793,6 +810,12 @@
     };
 
     window.publishWork = async function () {
+        try {
+            if (localStorage.getItem('qn_invite_guest') === 'true') {
+                showToast('访客模式仅可浏览，如需发布作品请注册登录', 'error');
+                return;
+            }
+        } catch (e) {}
         var title = document.getElementById('workTitle').value.trim();
         if (!title) { showToast('请输入作品标题', 'error'); return; }
         var desc = document.getElementById('workDesc').value.trim();

@@ -222,6 +222,7 @@ function switchTab(tab) {
     const registerForm = document.getElementById('registerForm');
     const forgotForm = document.getElementById('forgotForm');
     const tokenForm = document.getElementById('tokenForm');
+    const inviteForm = document.getElementById('inviteForm');
     const qrForm = document.getElementById('qrLoginForm');
     const header = document.querySelector('.auth-header p');
 
@@ -230,6 +231,7 @@ function switchTab(tab) {
     if (registerForm) registerForm.style.display = 'none';
     if (forgotForm) forgotForm.style.display = 'none';
     if (tokenForm) tokenForm.style.display = 'none';
+    if (inviteForm) inviteForm.style.display = 'none';
     if (qrForm) qrForm.style.display = 'none';
 
     // 停止二维码轮询
@@ -247,6 +249,9 @@ function switchTab(tab) {
     } else if (tab === 'token') {
         if (tokenForm) tokenForm.style.display = 'block';
         if (header) header.textContent = '令牌登录';
+    } else if (tab === 'invite') {
+        if (inviteForm) inviteForm.style.display = 'block';
+        if (header) header.textContent = '邀请码进入（测试）';
     } else if (tab === 'qrcode') {
         if (qrForm) qrForm.style.display = 'block';
         if (header) header.textContent = '扫码登录';
@@ -480,6 +485,7 @@ async function handleLogout() {
     localStorage.removeItem('qn_user_email');
     localStorage.removeItem('qn_is_admin');
     localStorage.removeItem('qn_login_source');
+    localStorage.removeItem('qn_invite_guest');
     qnClearLocalSession();
     sessionStorage.removeItem('qn_logged_in');
     sessionStorage.removeItem('qn_user_email');
@@ -560,6 +566,76 @@ async function handleTokenLogin(e) {
         } else {
             showMessage('tokenMessage', '登录失败，请稍后重试', true);
         }
+    }
+}
+
+// ===== 邀请码登录（测试用，免账号密码，离线访客身份） =====
+var INVITE_GUEST_EMAIL = 'guest@qingning.test';
+
+async function handleInviteLogin(e) {
+    e.preventDefault();
+    var input = document.getElementById('inviteInput');
+    var code = (input && input.value || '').trim();
+    var msgEl = document.getElementById('inviteMessage');
+    if (!code) {
+        showMessage('inviteMessage', '请输入邀请码', true);
+        return;
+    }
+
+    showMessage('inviteMessage', '正在验证邀请码...', false);
+
+    try {
+        // 从云端读取站长设置的邀请码
+        var settingsUrl = SUPABASE_URL + '/storage/v1/object/public/files/site_settings.json?t=' + Date.now();
+        var res = await fetch(settingsUrl, { cache: 'no-store' });
+        var expected = '';
+        if (res.ok) {
+            try {
+                var settings = await res.json();
+                expected = (settings && settings.inviteCode) ? String(settings.inviteCode).trim() : '';
+            } catch (je) { expected = ''; }
+        }
+
+        if (!expected) {
+            showMessage('inviteMessage', '站长尚未开启邀请码登录', true);
+            return;
+        }
+        if (code.toLowerCase() !== expected.toLowerCase()) {
+            showMessage('inviteMessage', '邀请码错误，请检查后重试', true);
+            return;
+        }
+
+        // 邀请码正确：以离线访客身份进入，不创建真实账号
+        var guestEmail = INVITE_GUEST_EMAIL;
+        try { localStorage.setItem('qn_logged_in', 'true'); } catch (err) {}
+        try { localStorage.setItem('qn_user_email', guestEmail); } catch (err) {}
+        try { localStorage.setItem('qn_is_admin', 'false'); } catch (err) {}
+        try { localStorage.setItem('qn_login_source', 'invite'); } catch (err) {}
+        try { localStorage.setItem('qn_invite_guest', 'true'); } catch (err) {}
+        // 写入离线会话（与本机账户登录一致的结构）
+        try {
+            localStorage.setItem('qn_local_session', JSON.stringify({ email: guestEmail, loginAt: Date.now() }));
+        } catch (err) {}
+        // 初始化访客本机资料
+        try {
+            localStorage.setItem('qn_profile_' + guestEmail, JSON.stringify({
+                email: guestEmail,
+                username: '访客',
+                bio: '测试访客（仅浏览）',
+                avatar_url: '',
+                banner_url: '',
+                verified: false,
+                role: 'guest',
+                favorites_public: false,
+                created_at: new Date().toISOString()
+            }));
+        } catch (err) {}
+
+        showMessage('inviteMessage', '邀请码正确，正在以访客身份进入...', false);
+        setTimeout(function () { window.location.href = 'index.html?guest=1'; }, 800);
+    } catch (err) {
+        console.error('Invite login error:', err);
+        showMessage('inviteMessage', '验证失败，请检查网络后重试', true);
     }
 }
 

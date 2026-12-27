@@ -524,7 +524,7 @@
     </style>
     <script src="site-check.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-    <script src="auth2.js"></script>
+    <script src="auth2.js?v=20261102"></script>
     <script src="qn-cloud.js?v=20261101"></script>
 </head>
 <body>
@@ -894,6 +894,11 @@
                 showToast('你的账号已被封禁，无法评论');
                 return;
             }
+            // 邀请码访客仅可浏览
+            if (localStorage.getItem('qn_invite_guest') === 'true') {
+                showToast('访客模式仅可浏览，如需评论请注册登录');
+                return;
+            }
             var btn = document.querySelector('.comment-submit-btn');
             if (btn) { btn.disabled = true; btn.textContent = '提交中...'; }
 
@@ -933,6 +938,11 @@
             var user = getUserInfo();
             if (!user.isLoggedIn) {
                 showToast('请先登录');
+                return;
+            }
+            // 邀请码访客仅可浏览
+            if (localStorage.getItem('qn_invite_guest') === 'true') {
+                showToast('访客模式仅可浏览，如需回复请注册登录');
                 return;
             }
 

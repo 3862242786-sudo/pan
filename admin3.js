@@ -424,6 +424,15 @@ function saveSetting(key) {
         localStorage.setItem('qn_unlock_codes', val);
         saveSettingsToCloud();
         alert('✅ 解锁激活码已保存！');
+    } else if (key === 'inviteCode') {
+        const val = (document.getElementById('inviteCode').value || '').trim();
+        localStorage.setItem('qn_invite_code', val);
+        saveSettingsToCloud();
+        if (val) {
+            alert('✅ 测试邀请码已设置：' + val + '\n访客输入此码即可免登录浏览（仅测试）。');
+        } else {
+            alert('✅ 已关闭测试邀请码。');
+        }
     }
 }
 
@@ -439,6 +448,7 @@ async function saveSettingsToCloud() {
         siteClosed: localStorage.getItem('qn_site_closed_admin') === 'true',
         closedTitle: localStorage.getItem('qn_closed_title') || '',
         closedDesc: localStorage.getItem('qn_closed_desc') || '',
+        inviteCode: localStorage.getItem('qn_invite_code') || '',
         unlockCodes: unlockCodesArr,
         updatedAt: new Date().toISOString()
     };
@@ -480,6 +490,10 @@ function loadSettings() {
     const unlockCodes = localStorage.getItem('qn_unlock_codes');
     if (unlockCodes) {
         document.getElementById('unlockCodes').value = unlockCodes;
+    }
+    const inviteCode = localStorage.getItem('qn_invite_code');
+    if (inviteCode) {
+        document.getElementById('inviteCode').value = inviteCode;
     }
 }
 

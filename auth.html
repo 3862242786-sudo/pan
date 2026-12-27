@@ -55,6 +55,9 @@
                 <div class="auth-links" style="margin-top:8px">
                     <a href="javascript:void(0)" onclick="switchTab('qrcode')" style="color:#22c55e">扫码登录</a>
                 </div>
+                <div class="auth-links" style="margin-top:8px">
+                    <a href="javascript:void(0)" onclick="switchTab('invite')" style="color:#8b5cf6">使用邀请码进入（测试）</a>
+                </div>
             </form>
 
             <!-- 注册表单 -->
@@ -104,6 +107,20 @@
                 </div>
             </form>
 
+            <!-- 邀请码登录表单（测试用，免账号密码） -->
+            <form id="inviteForm" class="auth-form" style="display:none;" onsubmit="handleInviteLogin(event)">
+                <div class="form-group">
+                    <label><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg> 邀请码</label>
+                    <input type="text" id="inviteInput" placeholder="请输入测试邀请码" required>
+                </div>
+                <button type="submit" class="auth-submit-btn" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">以访客身份进入</button>
+                <div id="inviteMessage" class="auth-message"></div>
+                <p style="color:#64748b;font-size:12px;text-align:center;margin-top:12px;line-height:1.6">无需注册账号，输入邀请码后以离线访客身份浏览全部在线内容。<br>访客模式仅用于测试，无法发布内容。</p>
+                <div class="auth-links">
+                    <a href="javascript:void(0)" onclick="switchTab('login')">返回密码登录</a>
+                </div>
+            </form>
+
             <!-- 扫码登录 -->
             <div id="qrLoginForm" class="auth-form" style="display:none;">
                 <div style="text-align:center;padding:20px 0">
@@ -134,7 +151,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="auth2.js"></script>
+    <script src="auth2.js?v=20261102"></script>
     <script src="qn-cloud.js?v=20261101"></script>
 </body>
 </html>

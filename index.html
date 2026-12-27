@@ -244,6 +244,16 @@
             </div>
         </div>
     </div>
+    <!-- 访客测试模式提示 -->
+    <div id="guestBanner" class="announcement-banner" style="display:none;background:linear-gradient(90deg,#8b5cf6,#6366f1);">
+        <div class="container">
+            <div class="announcement-content">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span>当前为访客测试模式，仅可浏览内容，无法发布/评论/关注。如需完整功能请注册登录。</span>
+                <button class="announcement-close" onclick="document.getElementById('guestBanner').style.display='none'">×</button>
+            </div>
+        </div>
+    </div>
     <div class="security-notice" style="padding:8px 16px; font-size:13px; text-align:center;">
         🛡️ 为保障安全，上传文件将自动通过青柠杀毒扫描，检测到病毒文件将禁止上传。
     </div>
@@ -322,7 +332,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-    <script src="auth2.js"></script>
+    <script src="auth2.js?v=20261102"></script>
     <script src="qn-cloud.js?v=20261101"></script>
     <script src="script.js"></script>
     <script>
@@ -384,6 +394,13 @@
                         if (email && emailToShow === email) showLoggedIn(email);
                     };
                 }
+                // 访客测试模式提示
+                try {
+                    if (localStorage.getItem('qn_invite_guest') === 'true') {
+                        var gb = document.getElementById('guestBanner');
+                        if (gb) gb.style.display = 'block';
+                    }
+                } catch (ge) {}
             } else {
                 localStorage.removeItem('qn_logged_in');
                 localStorage.removeItem('qn_user_email');

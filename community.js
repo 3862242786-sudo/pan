@@ -257,6 +257,11 @@
         return false;
     }
 
+    // 邀请码访客（仅浏览，不可发布/评论/关注）
+    function isInviteGuest() {
+        try { return localStorage.getItem('qn_invite_guest') === 'true'; } catch (e) { return false; }
+    }
+
     // ===== 渲染头像 =====
     function renderAvatar(container, profile, size) {
         size = size || 42;
@@ -456,6 +461,10 @@
         }
         if (isCurrentUserBanned()) {
             showToast('你的账号已被封禁，无法发布内容', 'error');
+            return;
+        }
+        if (isInviteGuest()) {
+            showToast('访客模式仅可浏览内容，如需发布请注册登录', 'info');
             return;
         }
 
@@ -964,6 +973,10 @@
             showToast('你的账号已被封禁，无法评论', 'error');
             return;
         }
+        if (isInviteGuest()) {
+            showToast('访客模式仅可浏览内容，如需评论请注册登录', 'info');
+            return;
+        }
 
         var posts = loadPosts();
         var post = posts.find(function (p) { return String(p.id) === String(postId); });
@@ -1122,6 +1135,10 @@
         }
         if (isCurrentUserBanned()) {
             showToast('你的账号已被封禁，无法关注用户', 'error');
+            return;
+        }
+        if (isInviteGuest()) {
+            showToast('访客模式仅可浏览内容，如需关注请注册登录', 'info');
             return;
         }
 
@@ -1564,6 +1581,13 @@
     async function init() {
         seedData();
         var loggedIn = checkAuth();
+
+        // 邀请码访客提示（仅浏览）
+        if (isInviteGuest()) {
+            setTimeout(function () {
+                showToast('当前为访客测试模式，仅可浏览内容', 'info');
+            }, 600);
+        }
 
         // 先用本地缓存渲染，避免白屏
         renderFeed();

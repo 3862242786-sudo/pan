@@ -296,7 +296,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-    <script src="auth2.js"></script>
+    <script src="auth2.js?v=20261102"></script>
     <script src="qn-cloud.js?v=20261101"></script>
     <script>
         var selectedCategory = 'tech';
@@ -369,6 +369,12 @@
             // 封禁账号禁止发帖
             if (window.QNCloud && typeof QNCloud.banInfo === 'function' && QNCloud.banInfo(email)) {
                 alert('你的账号已被封禁，无法发布内容。');
+                return;
+            }
+
+            // 邀请码访客仅可浏览
+            if (localStorage.getItem('qn_invite_guest') === 'true') {
+                alert('访客模式仅可浏览内容，如需发帖请注册登录。');
                 return;
             }
 

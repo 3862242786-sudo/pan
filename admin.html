@@ -248,6 +248,11 @@
                             <input type="text" id="unlockCodes" placeholder="如：CODE1,CODE2,CODE3" onchange="saveSetting('unlockCodes')">
                             <p style="font-size:11px;color:#64748b;margin-top:4px">持有这些激活码的用户可以绕过关闭页面。站长账户和 xt 开头的激活码始终有效。</p>
                         </div>
+                        <div class="setting-item">
+                            <label>测试邀请码</label>
+                            <input type="text" id="inviteCode" placeholder="如：qingning2026" onchange="saveSetting('inviteCode')">
+                            <p style="font-size:11px;color:#64748b;margin-top:4px">访客在登录页输入此码即可免注册、免密码进入，以离线访客身份浏览全部在线内容（仅测试用途）。留空则关闭邀请码登录。</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -265,8 +270,8 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-    <script src="auth2.js"></script>
+    <script src="auth2.js?v=20261102"></script>
     <script src="qn-cloud.js?v=20261101"></script>
-    <script src="admin3.js"></script>
+    <script src="admin3.js?v=20261102"></script>
 </body>
 </html>
